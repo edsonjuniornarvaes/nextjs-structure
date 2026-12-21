@@ -1,34 +1,52 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# nextjs-structure
 
-## Getting Started
+Estrutura de estudo em Next.js (2021) com tela de login e CRUD de usuários: listagem paginada, criação e edição, consumindo uma API externa via `fetch`.
 
-First, run the development server:
+## Stack
+
+- Next.js 16.5 (pages router) + React 19.3
+- React Bootstrap 2 + Bootstrap 5
+- TanStack Table 9 (listagem/paginação; substitui o antigo `react-table` v7)
+- React Toastify 11, Styled Components 6
+
+## Como rodar
 
 ```bash
-npm run dev
-# or
-yarn dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # build de produção
+npm start       # serve o build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estrutura
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+```
+src/
+  components/
+    login.jsx          # formulário de login (POST, espera access_token)
+    user/form.jsx      # formulário de criar/editar usuário
+    user/list.jsx      # tabela paginada de usuários (editar/excluir)
+  pages/
+    index.js           # / (login)
+    home.jsx           # /home
+    user/users.jsx     # /user/users (listagem)
+    user/create.jsx    # /user/create
+    user/[...update].jsx # /user/users/:id (edição)
+    _app.js            # Bootstrap, ToastContainer, Font Awesome
+  styles/              # globals.css, Home.module.css
+public/                # favicon, vercel.svg
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+## Scripts
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+| Script | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm start` | Serve o build |
 
-## Learn More
+## Status e limitações
 
-To learn more about Next.js, take a look at the following resources:
+Projeto de estudo, sem deploy configurado neste repo. A integração com backend ficou incompleta no código original: as chamadas usam URLs relativas (`users`, `users/:id`) e o login faz `fetch('')`, sem base de API configurada e sem envio do token nas requisições seguintes (`Authorization` vazio). Para usar de verdade é preciso apontar essas chamadas para uma API real (login retornando `access_token` e CRUD `/users`) e guardar/enviar o token.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Em 2026-12-21: Next 10 -> 16.5, React 17 -> 19.3, Bootstrap 4 -> 5, React Bootstrap 1 -> 2 (`Form.Row`/`as="select"` migrados), `react-table` v7 -> TanStack Table 9, Toastify 7 -> 11; removidas deps não usadas (Material-UI alpha, Emotion, namor). Validação: `npm install` e `npm run build` verdes (7 rotas prerenderizadas). Fluxo com API real não testado (backend inexistente no repo).

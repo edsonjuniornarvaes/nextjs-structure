@@ -1,4 +1,4 @@
-import { React, useState } from 'react';
+import { useState } from 'react';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import Router from 'next/router';
@@ -35,7 +35,7 @@ export default function Login() {
           return toast.error(data.error.message);
         }
       }).catch(function(error) {
-        return toast.error(error);
+        return toast.error(error instanceof Error ? error.message : 'Erro inesperado');
       });
   }
 

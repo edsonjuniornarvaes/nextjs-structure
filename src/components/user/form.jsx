@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import Container from 'react-bootstrap/Container';
 import Form from 'react-bootstrap/Form';
 import Col from 'react-bootstrap/Col';
+import Row from 'react-bootstrap/Row';
 import Button from 'react-bootstrap/Button';
 
 export default function FormUser({ idUser }) {
@@ -35,7 +36,7 @@ export default function FormUser({ idUser }) {
         setEmail(data.email);
         setSituation(data.situation);
       }).catch(function(error) {
-        return toast.error(error);
+        return toast.error(error instanceof Error ? error.message : 'Erro inesperado');
       });
   }
 
@@ -69,7 +70,7 @@ export default function FormUser({ idUser }) {
             }, 500);
           }
       }).catch(function(error) {
-        return toast.error(error);
+        return toast.error(error instanceof Error ? error.message : 'Erro inesperado');
       });
     }
 
@@ -101,7 +102,7 @@ export default function FormUser({ idUser }) {
             }, 500);
           }
       }).catch(function(error) {
-        return toast.error(error);
+        return toast.error(error instanceof Error ? error.message : 'Erro inesperado');
       });
     }
   }
@@ -110,7 +111,7 @@ export default function FormUser({ idUser }) {
       <Container>
         <hr/>
         <Form>
-          <Form.Row>
+          <Row>
             
             {/* Nome do usuário */}
             <Form.Group as={Col} controlId="userName">
@@ -168,8 +169,7 @@ export default function FormUser({ idUser }) {
 
             <Form.Group as={Col} controlId="userSituation">
               <Form.Label>Situação</Form.Label>
-              <Form.Control 
-                as="select" 
+              <Form.Select
                 defaultValue={situation} 
                 onChange={(e) => { setSituation(e.target.value) }}
               >
@@ -179,10 +179,10 @@ export default function FormUser({ idUser }) {
                 <option value={false} selected={!situation && true}>
                   Inativo
                 </option>
-              </Form.Control>
+              </Form.Select>
             </Form.Group>
 
-          </Form.Row>
+          </Row>
 
           <Button 
             variant="primary" 
