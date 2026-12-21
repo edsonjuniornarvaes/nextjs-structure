@@ -1,4 +1,4 @@
-import { React, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import FormUser from '../../components/user/form'
 import { useRouter } from "next/router";
 

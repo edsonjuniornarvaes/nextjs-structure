@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { useTable, usePagination } from 'react-table';
+import { useLegacyTable, getCoreRowModel, getPaginationRowModel } from '@tanstack/react-table/legacy';
+import { flexRender } from '@tanstack/react-table';
 import { toast } from 'react-toastify';
 import Router from 'next/router';
 import styled from 'styled-components'
@@ -39,74 +40,57 @@ const Styles = styled.div`
 `
 //component
 function Table({ columns, data }) {
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    prepareRow,
-    page,
-    canPreviousPage,
-    canNextPage,
-    pageOptions,
-    pageCount,
-    gotoPage,
-    nextPage,
-    previousPage,
-    setPageSize,
-    state: { pageIndex, pageSize },
-  } = useTable(
-    {
-      columns,
-      data,
-      initialState: { pageIndex: 0 },
-    },
-    usePagination
-  )
+  const table = useLegacyTable({
+    columns,
+    data,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
+  })
+  const { pageIndex, pageSize } = table.getState().pagination
 
-  // Render the UI for your table
   return (
     <>
-      <table {...getTableProps()}>
+      <table>
         <thead>
-          {headerGroups.map(headerGroup => (
-            <tr {...headerGroup.getHeaderGroupProps()}>
-              {headerGroup.headers.map(column => (
-                <th {...column.getHeaderProps()}>{column.render('Header')}</th>
+          {table.getHeaderGroups().map(headerGroup => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map(header => (
+                <th key={header.id}>
+                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                </th>
               ))}
             </tr>
           ))}
         </thead>
-        <tbody {...getTableBodyProps()}>
-          {page.map((row, i) => {
-            prepareRow(row)
-            return (
-              <tr {...row.getRowProps()}>
-                {row.cells.map(cell => {
-                  return <td {...cell.getCellProps()}>{cell.render('Cell')}</td>
-                })}
-              </tr>
-            )
-          })}
+        <tbody>
+          {table.getRowModel().rows.map(row => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map(cell => (
+                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
 
       <div className="pagination">
-        <button onClick={() => gotoPage(0)} disabled={!canPreviousPage}>
+        <button onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>
           {'<<'}
         </button>{' '}
-        <button onClick={() => previousPage()} disabled={!canPreviousPage}>
+        <button onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
           {'<'}
         </button>{' '}
-        <button onClick={() => nextPage()} disabled={!canNextPage}>
+        <button onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
           {'>'}
         </button>{' '}
-        <button onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>
+        <button onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>
           {'>>'}
         </button>{' '}
         <span>
           Page{' '}
           <strong>
-            {pageIndex + 1} of {pageOptions.length}
+            {pageIndex + 1} of {table.getPageCount() || 1}
           </strong>{' '}
         </span>
         <span>
@@ -116,7 +100,7 @@ function Table({ columns, data }) {
             defaultValue={pageIndex + 1}
             onChange={e => {
               const page = e.target.value ? Number(e.target.value) - 1 : 0
-              gotoPage(page)
+              table.setPageIndex(page)
             }}
             style={{ width: '100px' }}
           />
@@ -124,7 +108,7 @@ function Table({ columns, data }) {
         <select
           value={pageSize}
           onChange={e => {
-            setPageSize(Number(e.target.value))
+            table.setPageSize(Number(e.target.value))
           }}
         >
           {[10, 20, 30, 40, 50].map(pageSize => (
@@ -160,7 +144,7 @@ const handleDelete = (idParam) => {
         location.reload();
       }, 500);
   }).catch(function(error) {
-    return toast.error(error);
+    return toast.error(error instanceof Error ? error.message : 'Erro inesperado');
   });
 }
 
@@ -175,26 +159,26 @@ function List() {
   const columns = React.useMemo(
       () => [
           {
-            Header: 'Id',
-            accessor: 'id',
+            header: 'Id',
+            accessorKey: 'id',
           },
           {
-            Header: 'Nome',
-            accessor: 'name',
+            header: 'Nome',
+            accessorKey: 'name',
           },
           {
-            Header: 'e-mail',
-            accessor: 'email',
+            header: 'e-mail',
+            accessorKey: 'email',
           },
           {
-            Header: 'Opções',
-            accessor: 'situation',
-            Cell: row => (
+            header: 'Opções',
+            accessorKey: 'situation',
+            cell: ({ row }) => (
               <div>
-                  <button onClick={() => handleEdit(row.row.original.id)}>
+                  <button onClick={() => handleEdit(row.original.id)}>
                     <i className="fas fa-edit"></i>
                   </button>
-                  <button onClick={() => handleDelete(row.row.original.id)}>
+                  <button onClick={() => handleDelete(row.original.id)}>
                     <i className="fa fa-trash"></i>
                   </button>
               </div>
